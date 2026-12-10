@@ -18,6 +18,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Swag claims use a JSON bundle instead of a required screenshot. The existing `HH:MM:SS` field remains manual: players report their honest total play time across sessions, excluding breaks and time away. No duration is calculated or pre-filled from mission timestamps; progress timestamps remain unchanged. Completion banners, README, facilitator guidance, and troubleshooting now point to the one-command flow.
 - Bundle hashes check integrity, not independent solving or self-reported play time. Maintainer review remains required; automatic verification and leaderboard updates are still pending. Automated session timing is deferred.
 
+### Fixed
+
+- Save player progress using an atomic file replacement. If the existing save is unreadable, report the problem and keep the file intact.
+
 ## [2.0.0] - 2026-09-27
 
 Version 2 of Investec Developer Quest focuses on the whole player journey: a faster first win, help when you're stuck, rewards along the way, a full Season 3, community touchpoints, and a bridge to the real Investec APIs.
