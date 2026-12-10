@@ -5,6 +5,7 @@ import { p, pc } from '../ui/theme.js'
 import chokidar from 'chokidar'
 import { EXIT_CODES } from '@investec-game/shared'
 import { findLevelDir, loadLevel } from '../levels/loader.js'
+import { ProgressStoreError } from '../db/progress.js'
 import { ensureApiRunning } from '../services/apiProcess.js'
 import { runLevelEvaluation } from './test.js'
 import { resolveLevelSelection } from './levelSelection.js'
@@ -85,6 +86,9 @@ export function registerWatchCommand(program: Command): void {
             verbose: opts.verbose === true,
             quietSocial: opts.quietSocial === true,
           })
+        } catch (error) {
+          if (!(error instanceof ProgressStoreError)) throw error
+          p.log.error(pc.red(error.message))
         } finally {
           inFlight = false
           if (rerunQueued) {

@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs'
+import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs'
+import { randomUUID } from 'crypto'
 import { homedir } from 'os'
 import { join } from 'path'
 import type { ArcFlagEvidence, ArcFlagKey, ArcFlags, CaseFileEntry, LevelProgress } from '@investec-game/shared'
@@ -44,35 +45,66 @@ function emptyStore(): ProgressStore {
   }
 }
 
+export class ProgressStoreError extends Error {}
+
 function readStore(): ProgressStore {
-  mkdirSync(DB_DIR, { recursive: true })
-  if (!existsSync(DB_PATH)) {
-    return emptyStore()
-  }
+  let raw: string
   try {
-    const parsed = JSON.parse(readFileSync(DB_PATH, 'utf-8')) as Partial<ProgressStore>
-    return {
-      progress: parsed.progress ?? {},
-      hintUnlocks: parsed.hintUnlocks ?? {},
-      currentLevelId: parsed.currentLevelId ?? null,
-      arcFlags: {
-        ...DEFAULT_ARC_FLAGS,
-        ...(parsed.arcFlags ?? {}),
-      },
-      flagEvidence: parsed.flagEvidence ?? [],
-      caseFiles: parsed.caseFiles ?? {},
-      lastRuns: parsed.lastRuns ?? {},
-      activity: parsed.activity ?? null,
-      socialPromptsShown: parsed.socialPromptsShown ?? [],
+    raw = readFileSync(DB_PATH, 'utf-8')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyStore()
+    throw new ProgressStoreError(`Could not read saved progress at ${DB_PATH}. Check that the file is accessible.`, { cause: error })
+  }
+
+  let parsed: Partial<ProgressStore>
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      throw new Error('Expected a progress object')
     }
-  } catch {
-    return emptyStore()
+    parsed = value
+  } catch (error) {
+    throw new ProgressStoreError(
+      `Saved progress at ${DB_PATH} is unreadable. The file was preserved. Restore a valid copy before continuing.`,
+      { cause: error }
+    )
+  }
+
+  return {
+    progress: parsed.progress ?? {},
+    hintUnlocks: parsed.hintUnlocks ?? {},
+    currentLevelId: parsed.currentLevelId ?? null,
+    arcFlags: {
+      ...DEFAULT_ARC_FLAGS,
+      ...(parsed.arcFlags ?? {}),
+    },
+    flagEvidence: parsed.flagEvidence ?? [],
+    caseFiles: parsed.caseFiles ?? {},
+    lastRuns: parsed.lastRuns ?? {},
+    activity: parsed.activity ?? null,
+    socialPromptsShown: parsed.socialPromptsShown ?? [],
   }
 }
 
 function writeStore(store: ProgressStore): void {
-  mkdirSync(DB_DIR, { recursive: true })
-  writeFileSync(DB_PATH, JSON.stringify(store, null, 2), 'utf-8')
+  try {
+    mkdirSync(DB_DIR, { recursive: true })
+    const tempPath = join(DB_DIR, `progress-${randomUUID()}.tmp`)
+    const fd = openSync(tempPath, 'wx', 0o600)
+    try {
+      try {
+        writeFileSync(fd, JSON.stringify(store, null, 2), 'utf-8')
+        fsyncSync(fd)
+      } finally {
+        closeSync(fd)
+      }
+      renameSync(tempPath, DB_PATH)
+    } finally {
+      rmSync(tempPath, { force: true })
+    }
+  } catch (error) {
+    throw new ProgressStoreError(`Could not save progress at ${DB_PATH}.`, { cause: error })
+  }
 }
 
 export function getProgress(levelId: string): LevelProgress | null {

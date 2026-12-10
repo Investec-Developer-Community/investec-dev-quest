@@ -2,6 +2,9 @@
 import { config as loadEnv } from 'dotenv'
 import { join } from 'path'
 import { program } from 'commander'
+import { EXIT_CODES } from '@investec-game/shared'
+import { ProgressStoreError } from './db/progress.js'
+import { p, pc } from './ui/theme.js'
 import { REPO_ROOT } from './paths.js'
 import { runPreflightChecks } from './preflight.js'
 import { registerLevelCommand } from './commands/level.js'
@@ -48,4 +51,10 @@ registerBadgeCommand(program)
 // Bare `pnpm game` starts or continues the campaign instead of printing help.
 const argv = process.argv.length <= 2 ? [...process.argv, 'start'] : process.argv
 
-await program.parseAsync(argv)
+try {
+  await program.parseAsync(argv)
+} catch (error) {
+  if (!(error instanceof ProgressStoreError)) throw error
+  p.cancel(pc.red(error.message))
+  process.exitCode = EXIT_CODES.USAGE_ERROR
+}
