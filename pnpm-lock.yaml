@@ -70,8 +70,8 @@ importers:
   packages/mock-api:
     dependencies:
       '@hono/node-server':
-        specifier: ^1.19.19
-        version: 1.19.19(hono@4.13.24)
+        specifier: ^1.19.20
+        version: 1.19.20(hono@4.13.24)
       '@investec-game/shared':
         specifier: workspace:*
         version: link:../shared
@@ -457,8 +457,8 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@hono/node-server@1.19.19':
-    resolution: {integrity: sha512-Fy9R7PACOzHU9LDpfnuzVyuVYevKQRcEG2mZhmfc+DRdmayEd3RVfa2XOt2IgGcPNgA77Yk63KBszepcMFK5Ng==}
+  '@hono/node-server@1.19.20':
+    resolution: {integrity: sha512-b9Pd/OQ0/jmr0G1ai8plJ2DIYopm+7sKq6c5SVw7prr70dTObLso9lPIstkZuz3FXT4U4bD82bYY6/pwfIUsng==}
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
@@ -1596,7 +1596,7 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@hono/node-server@1.19.19(hono@4.13.24)':
+  '@hono/node-server@1.19.20(hono@4.13.24)':
     dependencies:
       hono: 4.13.24
 
