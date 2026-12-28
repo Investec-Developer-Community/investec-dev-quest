@@ -12,11 +12,11 @@
   "dependencies": {
     "@hono/node-server": "^1.19.20",
     "@investec-game/shared": "workspace:*",
-    "hono": "^4.13.24"
+    "hono": "^4.13.27"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.4.5"
   }
 }
